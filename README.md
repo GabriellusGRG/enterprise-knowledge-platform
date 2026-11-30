@@ -10,7 +10,7 @@ Fieldwork connects a simulated legacy ERP, dispatch system, archive and mailbox 
 | --- | --- |
 | Authenticated FastAPI application with real persistence, ingestion, review and recovery. | Nine interactive views powered by synthetic snapshots exported from the lab. |
 | PostgreSQL full-text search, scope by branch and five read-only MCP tools. | In-browser matching, filters, provenance and original PDF downloads. |
-| [Local startup](#run-the-lab) | [Preview instructions](#preview-the-static-demo) · [Planned GitHub Pages URL](https://gabriellusgrg.github.io/enterprise-knowledge-platform/) (pending activation) |
+| [Local startup](#run-the-lab) | [Preview instructions](#preview-the-static-demo) · [Live GitHub Pages demo](https://gabriellusgrg.github.io/enterprise-knowledge-platform/) |
 
 ## What was verified
 
@@ -74,7 +74,7 @@ python3 -m http.server 8780 --bind 127.0.0.1 --directory demo
 
 Open [the local static preview](http://127.0.0.1:8780/). The frontend reads the vetted fixture files served alongside it. This mode needs only a browser and static hosting.
 
-## Limits and publication status
+## Lab limitations
 
 This is a synthetic laboratory. The verification covers the Company API, full-text search, MCP retrieval, recovery and representative browser states. Model inference and answer quality remain unverified. Production identity, OCR and multilingual or hybrid retrieval are outside the current scope. Review the [threat model](docs/security.md), [Debian image findings](docs/residual-vulnerabilities.md) and [licenses and attributions](docs/attributions.md) before reusing or distributing the project.
 
