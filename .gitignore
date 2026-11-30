@@ -1,0 +1,15 @@
+.DS_Store
+._*
+.env
+.env.*
+*.pem
+*.key
+*.dump
+*.log
+.venv/
+__pycache__/
+.pytest_cache/
+node_modules/
+test-results/
+playwright-report/
+backups/

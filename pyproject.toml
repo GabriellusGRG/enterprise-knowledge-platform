@@ -1,0 +1,17 @@
+[project]
+name = "enterprise-knowledge-platform"
+version = "0.1.0"
+description = "Independent reference implementation for field-service knowledge integration"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "boto3>=1.42,<2", "fastapi>=0.128,<1", "httpx>=0.28,<1",
+  "mcp>=1.26,<2", "psycopg[binary]>=3.3,<4", "pypdf>=6.6,<7", "uvicorn>=0.40,<1",
+]
+
+[dependency-groups]
+test = ["pytest>=9,<10"]
+dev = [{include-group = "test"}, "pip-audit>=2.10,<3"]
+
+[tool.pytest.ini_options]
+markers = ["lab: requires the isolated PostgreSQL, S3 and HTTP services"]
+testpaths = ["tests"]

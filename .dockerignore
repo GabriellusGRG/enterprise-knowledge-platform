@@ -1,0 +1,16 @@
+**
+!Dockerfile
+!pyproject.toml
+!uv.lock
+!ekp/
+!ekp/*.py
+!migrations/
+!migrations/*.sql
+!tests/
+!tests/*.py
+!tests/evaluation.json
+!demo/
+!demo/index.html
+!demo/assets/
+!demo/assets/app.js
+!demo/assets/styles.css

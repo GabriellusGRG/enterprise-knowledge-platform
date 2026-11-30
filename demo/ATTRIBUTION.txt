@@ -1,0 +1,19 @@
+Enterprise Knowledge Platform / Fieldwork
+Independent Reference Implementation
+
+Copyright (c) 2026 Gabriel Gherciu, where applicable.
+
+Original demo software (HTML, JavaScript and CSS): MIT.
+See LICENSE-MIT.txt.
+
+Original synthetic dataset, embedded synthetic originals and documentation:
+Creative Commons Attribution 4.0 International (CC BY 4.0).
+See LICENSE-CC-BY-4.0.txt and https://creativecommons.org/licenses/by/4.0/.
+
+For CC BY attribution, credit Gabriel Gherciu and identify the source
+as Enterprise Knowledge Platform. Indicate changes where required.
+Only rights the copyright holder can grant are included.
+
+The page uses system fonts. Third-party components retain their upstream
+terms. Their attributions and the repository-wide scope are listed at:
+https://github.com/GabriellusGRG/enterprise-knowledge-platform/blob/main/docs/attributions.md

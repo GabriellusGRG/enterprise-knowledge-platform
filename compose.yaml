@@ -1,0 +1,123 @@
+name: enterprise-knowledge-platform
+
+x-app: &app
+  image: enterprise-knowledge-platform-lab:0.1.0
+  build: .
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  read_only: true
+  mem_limit: 512m
+  cpus: 1.0
+  pids_limit: 128
+  tmpfs: ["/tmp:size=32m"]
+
+x-reader: &reader
+  EKP_READ_DSN: postgresql://ekp_reader:${EKP_PG_READ_PASSWORD:?Generate the lab config}@db:5432/ekp
+  EKP_S3_ENDPOINT: http://objects:7070
+  EKP_S3_READ_KEY: ${EKP_S3_READ_KEY:?}
+  EKP_S3_READ_SECRET: ${EKP_S3_READ_SECRET:?}
+
+x-worker: &worker
+  EKP_WRITE_DSN: postgresql://ekp_worker:${EKP_PG_WRITE_PASSWORD:?}@db:5432/ekp
+  EKP_S3_WRITE_KEY: ${EKP_S3_WRITE_KEY:?}
+  EKP_S3_WRITE_SECRET: ${EKP_S3_WRITE_SECRET:?}
+
+services:
+  db:
+    image: enterprise-knowledge-platform-postgres:17.12
+    build:
+      context: .
+      target: postgres-lab
+    mem_limit: 512m
+    cpus: 1.0
+    pids_limit: 128
+    environment:
+      POSTGRES_DB: ekp
+      POSTGRES_USER: ekp_admin
+      POSTGRES_PASSWORD: ${EKP_PG_ADMIN_PASSWORD:?}
+    volumes: [database:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "ekp_admin", "-d", "ekp"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+  objects:
+    image: ghcr.io/versity/versitygw:v1.11.0@sha256:8319a530d08d537426e2f855bae5280709795dc73a3f0c347973ef915d6343c5
+    mem_limit: 256m
+    cpus: 0.5
+    pids_limit: 128
+    environment:
+      ROOT_ACCESS_KEY: ${EKP_S3_ADMIN_KEY:?}
+      ROOT_SECRET_KEY: ${EKP_S3_ADMIN_SECRET:?}
+    command: [--quiet, --iam-dir, /iam, posix, --disableotmp, --fsync, /objects]
+    volumes: [objects:/objects, iam:/iam]
+  source:
+    <<: *app
+    command: [python, -m, ekp, source, --host, 0.0.0.0, --port, '8766']
+    environment:
+      EKP_PHASE: ${EKP_PHASE:-base}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8766/openapi.json', timeout=2).close()"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+  api:
+    <<: *app
+    command: [python, -m, ekp, serve, --host, 0.0.0.0, --port, '8765']
+    ports: ["127.0.0.1:${EKP_API_PORT:-8765}:8765"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8765/health', timeout=2).close()"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+    environment:
+      <<: *reader
+      EKP_TOKEN_COAST: ${EKP_TOKEN_COAST:?}
+      EKP_TOKEN_RIDGE: ${EKP_TOKEN_RIDGE:?}
+      EKP_TOKEN_AUDITOR: ${EKP_TOKEN_AUDITOR:?}
+  ingest:
+    <<: *app
+    profiles: [tools]
+    command: [python, -m, ekp, ingest]
+    environment:
+      <<: [*reader, *worker]
+      EKP_SOURCE_URL: http://source:8766
+    depends_on:
+      db: {condition: service_healthy}
+      source: {condition: service_healthy}
+      objects: {condition: service_started}
+  maintenance:
+    <<: *app
+    profiles: [tools]
+    command: [python, -m, ekp, bootstrap]
+    environment:
+      <<: *reader
+      EKP_ADMIN_DSN: postgresql://ekp_admin:${EKP_PG_ADMIN_PASSWORD:?}@db:5432/ekp
+      EKP_OWNER_DSN: postgresql://ekp_owner:${EKP_PG_OWNER_PASSWORD:?}@db:5432/ekp
+      EKP_PG_OWNER_PASSWORD: ${EKP_PG_OWNER_PASSWORD:?}
+      EKP_PG_READ_PASSWORD: ${EKP_PG_READ_PASSWORD:?}
+      EKP_PG_WRITE_PASSWORD: ${EKP_PG_WRITE_PASSWORD:?}
+      EKP_S3_ADMIN_KEY: ${EKP_S3_ADMIN_KEY:?}
+      EKP_S3_ADMIN_SECRET: ${EKP_S3_ADMIN_SECRET:?}
+      EKP_S3_WRITE_KEY: ${EKP_S3_WRITE_KEY:?}
+      EKP_S3_WRITE_SECRET: ${EKP_S3_WRITE_SECRET:?}
+    depends_on:
+      db: {condition: service_healthy}
+      objects: {condition: service_started}
+  checks:
+    <<: *app
+    profiles: [tools]
+    command: [python, -m, pytest, -p, no:cacheprovider]
+    environment:
+      <<: [*reader, *worker]
+      EKP_COMPANY_URL: http://api:8765
+      EKP_SOURCE_URL: http://source:8766
+      EKP_TOKEN_COAST: ${EKP_TOKEN_COAST:?}
+      EKP_TOKEN_RIDGE: ${EKP_TOKEN_RIDGE:?}
+      EKP_TOKEN_AUDITOR: ${EKP_TOKEN_AUDITOR:?}
+      EKP_RUN_LAB_TESTS: '1'
+
+volumes:
+  database:
+  objects:
+  iam:

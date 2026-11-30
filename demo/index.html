@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en" data-mode="static">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="description" content="Explore a field-service knowledge pipeline from source systems to verified evidence.">
+  <title>Fieldwork · Enterprise Knowledge Platform</title>
+  <link rel="stylesheet" href="./assets/styles.css">
+  <script type="module" src="./assets/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <aside class="sidebar" id="sidebar">
+    <a href="#overview" class="brand"><span class="brandmark" aria-hidden="true">F</span><span>Fieldwork<span class="brand-sub">Knowledge platform</span></span></a>
+    <nav id="nav" aria-label="Primary"></nav>
+    <div class="sidebar-foot"><span class="mode-dot"></span><span id="sidebar-mode"></span><span>Independent reference implementation</span></div>
+  </aside>
+  <div class="workspace">
+    <header class="topbar">
+      <button id="toggle" class="menu-button" aria-controls="sidebar" aria-expanded="false" type="button">Menu</button>
+      <div class="breadcrumb">Workspace <span aria-hidden="true">/</span> <strong id="crumb">Overview</strong></div>
+      <div id="mode-actions"></div>
+    </header>
+    <main id="main" tabindex="-1" aria-busy="true"><p>Loading workspace…</p></main>
+    <footer class="page-foot"><span>Fieldwork Knowledge Platform</span><span>Independent reference implementation · Synthetic data</span><a class="static-license" href="./ATTRIBUTION.txt">Licenses and attribution</a></footer>
+  </div>
+  <dialog id="details" aria-labelledby="detail-title">
+    <div class="dialog-top"><span>Record details</span><form method="dialog"><button type="submit" aria-label="Close details">Close</button></form></div>
+    <div id="detail-body"></div>
+  </dialog>
+</body>
+</html>
